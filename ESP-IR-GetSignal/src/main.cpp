@@ -1,41 +1,35 @@
-// send IR signal
 #include <Arduino.h>
 #include <IRremoteESP8266.h>
-#include <IRsend.h>
+#include <IRrecv.h>
+#include <IRutils.h>
 
-// Подключение ИК-светодиода через транзистор к D5 (GPIO14)
-const uint16_t kIrLedPin = 14; // D5 на ESP8266 = GPIO14
+#define RECV_PIN 27   // пин, к которому подключён OUT TSOP4838
 
-IRsend irsend(kIrLedPin, 0, 56000);
+IRrecv irrecv(RECV_PIN);
+decode_results results;
 
 void setup() {
-  pinMode(LED_BUILTIN, OUTPUT);  // задаём пин со светодиодом как выход
   Serial.begin(115200);
-  irsend.begin();
-  Serial.println("IR sender ready (D5 - GPIO14)");
+  irrecv.enableIRIn();  // запускаем приёмник
+  Serial.println("IR receiver is ready...");
 }
 
 void loop() {
-  //digitalWrite(LED_BUILTIN, HIGH);
-  uint32_t milCode = 0x8305E8; // Пример NEC-кода (кнопка пульта)
-  Serial.printf("Отправка MILESTAG2 кода: 0x%08X\n", milCode);
+  if (irrecv.decode(&results)) {
+    // Выводим raw-данные
+    Serial.println("----  Income data");
+    Serial.printf("Raw data (%d):\n", results.rawlen);
+    for (uint16_t i = 1; i < results.rawlen; i++) {
+      unsigned int duration = results.rawbuf[i] * kRawTick; // kRawTick = 2.5 мкс
+      Serial.printf("%u ", duration);
+    }
+    Serial.println();
+    Serial.println("HEX code:");
+    Serial.println(resultToHumanReadableBasic(&results)); // Печатаем расшифровку
+    // Serial.println("Test:");
+    // serialPrintUint64(results.value, HEX);
+    // Serial.println("!!!!!");
 
-  irsend.sendMilestag2(milCode, 24);   // Отправка команды NEC (32 бита)
-  // digitalWrite(LED_BUILTIN, LOW);
-  delay(5000);                   // Повтор каждые 5 секунд
-
-  milCode = 0x0010; // Пример NEC-кода (кнопка пульта)
-  Serial.printf("Отправка MILESTAG2 кода: 0x%08X\n", milCode);
-
-  irsend.sendMilestag2(milCode, 14);   // Отправка команды NEC (32 бита)
-  // digitalWrite(LED_BUILTIN, LOW);
-  delay(5000);                   // Повтор каждые 5 секунд
-
-  // digitalWrite(LED_BUILTIN, HIGH);
-  // uint32_t necCode = 0x20DF10EF; // Пример NEC-кода (кнопка пульта)
-  // Serial.printf("Отправка NEC кода: 0x%08X\n", necCode);
-
-  // irsend.sendNEC(necCode, 32);   // Отправка команды NEC (32 бита)
-  // digitalWrite(LED_BUILTIN, LOW);
-  // delay(3000);                   // Повтор каждые 5 секунд
+    irrecv.resume(); // ждём следующий сигнал
+  }
 }
