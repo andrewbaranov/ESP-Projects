@@ -1,0 +1,14 @@
+# Включить Bluetooth
+CONFIG_BT_ENABLED=y
+
+# Включить BLE (важно!)
+CONFIG_BT_BLE_ENABLED=y
+
+# Включить стек Bluedroid
+CONFIG_BT_STACK_BLUEDROID_ENABLED=y
+
+# Включить контроллер BT
+CONFIG_BT_CONTROLLER_ENABLED=y
+
+# Включить классический BT (не обязательно, но пусть будет)
+CONFIG_BT_CLASSIC_ENABLED=y

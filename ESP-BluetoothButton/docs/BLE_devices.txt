@@ -1,0 +1,4 @@
+BLE Device: AB Shutter3
+Address: 2a:07:98:e9:bc:f9
+RSSI: -61 dBm
+Service UUID: 00001812-0000-1000-8000-00805f9b34fb 
