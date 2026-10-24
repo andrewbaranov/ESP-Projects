@@ -2,9 +2,9 @@
 #include <IRremoteESP8266.h>
 #include <IRrecv.h>
 #include <IRutils.h>
-// #include <Wire.h>
-// #include <Adafruit_GFX.h>
-// #include <Adafruit_SSD1306.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
 // #include <Fonts/FreeSans9pt7b.h>
 // #include <FastLED.h>
 // #include <NeoPixelBus.h>
@@ -72,14 +72,14 @@ const int LED_OFF = HIGH;
 // NeoPixelBus<NeoGrbFeature, Neo800KbpsMethod> strip(PixelCount, PixelPin);
 
 // Объявление функции (прототип)
-// void displayInit();
+void displayInit();
 // void displayHelloWorld();
-// void displayPrintIRCode(String protocol, String code);
+void displayPrintIRCode(String protocol, String code);
 // void blinkLedIfNeed(String protocol, String hex_code);
 // void deactivateLeds();
 // void activateLeds(RgbColor color);
 
-// Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 IRrecv irrecv(RECV_PIN);
 decode_results results;
 
@@ -88,20 +88,16 @@ void setup() {
   irrecv.enableIRIn();  // запускаем приёмник
   Serial.println("IR receiver is ready...");
 
-  // Инициализация I2C
-  // Wire.begin();
-  
-  // Инициализация дисплея
-  // if(!display.begin(SSD1306_SWITCHCAPVCC, I2C_ADDRESS)) {
-  //   Serial.println("SSD1306 allocation failed!");
-  //   while(1);
-  // }
-  
-  // Serial.println("SSD1306 initialized!");
-  
-  // Очистка и отображение приветствия
-  // displayInit();
-  // displayPrintIRCode("Waiting ...");
+  // I2C: SDA = D4 (GPIO22), SCL = D5 (GPIO23)
+  Wire.begin(SDA, SCL);
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, I2C_ADDRESS)) {
+    Serial.println("SSD1306 allocation failed!");
+    while (1);
+  }
+
+  Serial.println("SSD1306 initialized!");
+  displayInit();
 
   // Инициализация FastLED
   // FastLED.addLeds<LED_TYPE, DATA_PIN, COLOR_ORDER>(leds, NUM_LEDS);
@@ -206,7 +202,7 @@ void loop() {
     String hex_code = resultToHexidecimal(&results);
     String protocol = typeToString((&results)->decode_type, (&results)->repeat);
     Serial.println(hex_code_with_protocol); // Печатаем расшифровку
-    // displayPrintIRCode(protocol, hex_code);
+    displayPrintIRCode(protocol, hex_code);
 
     // blinkLedIfNeed(protocol, hex_code);
 
@@ -275,36 +271,31 @@ int getMilesTagTeam(String hex_code)
 //     }
 // }
 
-// Функция отображения текста
-// void displayPrintIRCode(String protocol, String code) {
-//   display.clearDisplay();
-  
-//   // display.fillRect(0, 16, SCREEN_WIDTH, 16, SSD1306_BLACK);
+void displayPrintIRCode(String protocol, String code) {
+  display.clearDisplay();
 
-//   display.setTextSize(2);
-//   display.setTextColor(SSD1306_WHITE);
-  
-//   display.setCursor(0, 0);
-//   display.println(protocol);
+  display.setTextSize(2);
+  display.setTextColor(SSD1306_WHITE);
 
-//   display.setCursor(0, 16);
-//   display.println(code);
+  display.setCursor(0, 0);
+  display.println(protocol);
 
-//   display.display();
-// }
+  display.setCursor(0, 16);
+  display.println(code);
 
+  display.display();
+}
 
-// Функция отображения текста
-// void displayInit() {
-//   display.clearDisplay();
-  
-//   display.setTextSize(1);
-//   display.setTextColor(SSD1306_WHITE);
-  
-//   display.setCursor(0, 0);
-//   display.println("IR receiver is ready");
-//   display.display();
-// }
+void displayInit() {
+  display.clearDisplay();
+
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+
+  display.setCursor(0, 0);
+  display.println("IR receiver is ready");
+  display.display();
+}
 
 // Функция для включения светодиодов на 1 секунду
 // void activateLeds(RgbColor color) {
